@@ -1,0 +1,35 @@
+# Copy to config.yaml and customize. Customer IDs may include or omit dashes.
+customer_ids:
+  - "1234567890"
+
+# Use complete recent days to avoid intraday volatility.
+lookback_days: 7
+output_dir: reports
+dry_run: true
+
+# Optimization objectives. Values are in micros because Google Ads reports money in micros.
+target_cpa_micros: 50000000   # $50.00 CPA target
+target_roas: null             # Set to a number, for example 3.0, to enable ROAS checks
+
+budget_policy:
+  enabled: true
+  min_conversions: 3
+  high_utilization_threshold: 0.90
+  low_utilization_threshold: 0.45
+  max_increase_pct: 0.15
+  max_decrease_pct: 0.10
+  min_daily_budget_micros: 5000000      # $5.00
+  max_daily_budget_micros: 1000000000   # $1,000.00
+
+notifications:
+  console: true
+  slack_webhook_url: null
+  email:
+    enabled: false
+    smtp_host: smtp.example.com
+    smtp_port: 587
+    username: null
+    password: null
+    from_addr: ads-optimizer@example.com
+    to_addrs:
+      - marketing@example.com
