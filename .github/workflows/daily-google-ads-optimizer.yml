@@ -1,0 +1,44 @@
+name: Daily Google Ads Optimizer
+
+on:
+  schedule:
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode"
+        required: true
+        default: "--dry-run"
+        type: choice
+        options:
+          - "--dry-run"
+          - "--live"
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_ADS_CUSTOMER_IDS: ${{ secrets.GOOGLE_ADS_CUSTOMER_IDS }}
+      GOOGLE_ADS_DEVELOPER_TOKEN: ${{ secrets.GOOGLE_ADS_DEVELOPER_TOKEN }}
+      GOOGLE_ADS_CLIENT_ID: ${{ secrets.GOOGLE_ADS_CLIENT_ID }}
+      GOOGLE_ADS_CLIENT_SECRET: ${{ secrets.GOOGLE_ADS_CLIENT_SECRET }}
+      GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
+      GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
+      OPTIMIZER_SLACK_WEBHOOK_URL: ${{ secrets.OPTIMIZER_SLACK_WEBHOOK_URL }}
+      OPTIMIZER_MODE: ${{ github.event.inputs.mode || '--dry-run' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run optimizer
+        run: ./scripts/run_daily.sh
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: google-ads-optimization-reports
+          path: reports/*.json
+          if-no-files-found: ignore
